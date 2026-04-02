@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Air Quality Prediction System</title>
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0a0a0f;color:#e0e0e0;line-height:1.6;overflow-x:hidden;min-height:100vh;display:flex;flex-direction:column}
+        a{text-decoration:none;color:inherit}
+
+        /* BACKGROUND */
+        .bg-grid{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden;opacity:0.03}
+        .bg-grid::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background-image:linear-gradient(rgba(0,180,216,0.3) 1px,transparent 1px),linear-gradient(90deg,rgba(0,180,216,0.3) 1px,transparent 1px);background-size:60px 60px}
+
+        .bg-particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
+        .bg-particles span{position:absolute;display:block;background:rgba(100,180,255,0.08);border-radius:50%;animation:floatP linear infinite}
+        .bg-particles span:nth-child(1){left:8%;width:2px;height:2px;animation-duration:20s}
+        .bg-particles span:nth-child(2){left:25%;width:4px;height:4px;animation-duration:25s;animation-delay:2s}
+        .bg-particles span:nth-child(3){left:42%;width:2px;height:2px;animation-duration:18s;animation-delay:4s}
+        .bg-particles span:nth-child(4){left:58%;width:3px;height:3px;animation-duration:22s;animation-delay:1s}
+        .bg-particles span:nth-child(5){left:75%;width:2px;height:2px;animation-duration:19s;animation-delay:3s}
+        .bg-particles span:nth-child(6){left:90%;width:3px;height:3px;animation-duration:24s;animation-delay:5s}
+        @keyframes floatP{0%{transform:translateY(100vh) rotate(0deg);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-10vh) rotate(720deg);opacity:0}}
+
+        .bg-orbs{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
+        .bg-orbs .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:0.25;animation:orbD 16s ease-in-out infinite}
+        .bg-orbs .orb:nth-child(1){width:300px;height:300px;background:rgba(0,80,140,0.12);top:8%;right:-8%;animation-duration:18s}
+        .bg-orbs .orb:nth-child(2){width:250px;height:250px;background:rgba(0,140,180,0.06);bottom:10%;left:-6%;animation-delay:4s;animation-duration:20s}
+        @keyframes orbD{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(20px,-15px) scale(1.03)}66%{transform:translate(-15px,20px) scale(0.97)}}
+
+        /* SCAN LINE */
+        .scan-line{position:fixed;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,rgba(0,180,216,0.08),transparent);z-index:0;pointer-events:none;animation:scanDown 8s linear infinite}
+        @keyframes scanDown{0%{top:-2px}100%{top:100%}}
+
+        /* NAVBAR */
+        .navbar{position:fixed;top:0;left:0;width:100%;z-index:1000;padding:0 40px;height:70px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,10,15,0.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,180,255,0.06);transition:all 0.4s ease}
+        .navbar.scrolled{background:rgba(10,10,15,0.95);box-shadow:0 4px 30px rgba(0,0,0,0.5);border-bottom-color:rgba(100,180,255,0.12)}
+        .nav-logo{display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.3s ease}
+        .nav-logo:hover{transform:scale(1.02)}
+        .nav-logo-icon{width:42px;height:42px;background:linear-gradient(135deg,#00b4d8,#0077b6);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 15px rgba(0,180,216,0.25);position:relative;overflow:hidden}
+        .nav-logo-icon::after{content:'';position:absolute;width:100%;height:100%;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,0.18) 50%,transparent 60%);animation:shimmer 3s infinite}
+        @keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+        .nav-logo-text{font-size:18px;font-weight:700;color:#fff;letter-spacing:0.5px}
+        .nav-logo-text span{color:#00b4d8}
+        .nav-links{display:flex;align-items:center;gap:8px}
+        .nav-links a{padding:10px 22px;border-radius:10px;font-size:14.5px;font-weight:500;color:#a0a0b0;transition:all 0.3s ease;letter-spacing:0.3px}
+        .nav-links a:hover{color:#fff;background:rgba(100,180,255,0.08)}
+        .nav-hamburger{display:none;flex-direction:column;cursor:pointer;gap:5px;z-index:1001}
+        .nav-hamburger span{width:26px;height:2.5px;background:#fff;border-radius:4px;transition:all 0.3s ease}
+        .nav-hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+        .nav-hamburger.open span:nth-child(2){opacity:0}
+        .nav-hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+
+        /* PAGE WRAPPER */
+        .page-wrapper{flex:1;display:flex;align-items:center;justify-content:center;padding:110px 20px 60px;position:relative;z-index:1}
+
+        /* LOGIN CONTAINER */
+        .login-container{display:flex;align-items:stretch;max-width:880px;width:100%;min-height:500px;border-radius:24px;overflow:hidden;background:rgba(255,255,255,0.015);border:1px solid rgba(255,255,255,0.05);animation:cardIn 0.8s ease-out;box-shadow:0 30px 80px rgba(0,0,0,0.45)}
+        @keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+        /* LEFT PANEL */
+        .login-left{flex:1;background:linear-gradient(135deg,rgba(0,80,140,0.18) 0%,rgba(0,140,180,0.06) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 36px;position:relative;overflow:hidden;border-right:1px solid rgba(255,255,255,0.03)}
+        .login-left::before{content:'';position:absolute;width:280px;height:280px;background:radial-gradient(circle,rgba(0,140,180,0.08) 0%,transparent 70%);top:-50px;right:-70px;pointer-events:none}
+        .login-left::after{content:'';position:absolute;width:180px;height:180px;background:radial-gradient(circle,rgba(0,80,140,0.06) 0%,transparent 70%);bottom:-30px;left:-50px;pointer-events:none}
+
+        .shield-container{position:relative;width:120px;height:120px;margin-bottom:30px}
+        .shield-outer{width:120px;height:120px;border-radius:50%;border:2px solid rgba(0,180,216,0.15);display:flex;align-items:center;justify-content:center;position:relative;animation:shieldPulse 3s ease-in-out infinite}
+        @keyframes shieldPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,180,216,0.1)}50%{box-shadow:0 0 0 15px rgba(0,180,216,0)}}
+        .shield-inner{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,rgba(0,180,216,0.12),rgba(0,80,140,0.08));border:1px solid rgba(0,180,216,0.15);display:flex;align-items:center;justify-content:center;font-size:42px}
+        .shield-ring{position:absolute;top:-5px;left:-5px;width:130px;height:130px;border-radius:50%;border:1px dashed rgba(0,180,216,0.1);animation:ringRotate 20s linear infinite}
+        @keyframes ringRotate{to{transform:rotate(360deg)}}
+        .shield-dot{position:absolute;width:8px;height:8px;background:#00b4d8;border-radius:50%;top:-4px;left:50%;transform:translateX(-50%);box-shadow:0 0 10px rgba(0,180,216,0.5)}
+
+        .login-left h2{font-size:24px;font-weight:800;color:#fff;margin-bottom:12px;text-align:center;letter-spacing:-0.3px}
+        .login-left>p{font-size:14px;color:#6a6a85;text-align:center;max-width:260px;line-height:1.7;margin-bottom:32px}
+
+        .security-features{display:flex;flex-direction:column;gap:12px;width:100%;max-width:250px}
+        .sf-item{display:flex;align-items:center;gap:11px;padding:11px 15px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:11px;transition:all 0.3s ease}
+        .sf-item:hover{background:rgba(0,180,216,0.04);border-color:rgba(0,180,216,0.12);transform:translateX(4px)}
+        .sf-icon{width:32px;height:32px;min-width:32px;background:rgba(0,180,216,0.08);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
+        .sf-text{font-size:12.5px;color:#8a8aa0;font-weight:500}
+
+        /* RIGHT PANEL */
+        .login-right{flex:1;display:flex;flex-direction:column;justify-content:center;padding:50px 44px;position:relative}
+        .login-right::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ff6b6b,#00b4d8,#ff6b6b);background-size:200% 100%;animation:secGrad 4s ease infinite;display:none}
+        @keyframes secGrad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+        .form-header{margin-bottom:34px}
+        .admin-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;background:rgba(255,107,107,0.06);border:1px solid rgba(255,107,107,0.12);border-radius:50px;font-size:11px;color:#ff6b6b;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:18px}
+        .admin-badge .a-lock{font-size:12px}
+        .admin-badge .a-dot{width:6px;height:6px;background:#ff6b6b;border-radius:50%;animation:aDotPulse 2s infinite}
+        @keyframes aDotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(1.5)}}
+        .form-header h1{font-size:28px;font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:-0.4px}
+        .form-header p{font-size:14px;color:#5a5a72;line-height:1.5}
+
+        /* FORM */
+        .form-group{margin-bottom:22px;position:relative}
+        .form-group label{display:block;font-size:13px;font-weight:600;color:#9a9ab0;margin-bottom:8px;letter-spacing:0.3px}
+        .form-group label .req{color:#ff6b6b;margin-left:2px}
+        .input-wrap{position:relative}
+        .input-wrap .i-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:16px;color:#4a4a60;pointer-events:none;z-index:2;transition:color 0.3s ease}
+        .form-group input{width:100%;padding:15px 50px 15px 47px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:13px;color:#fff;font-size:15px;font-family:inherit;transition:all 0.3s ease;outline:none}
+        .form-group input::placeholder{color:#3a3a4e;font-size:13.5px}
+        .form-group input:focus{border-color:rgba(0,180,216,0.45);background:rgba(0,180,216,0.025);box-shadow:0 0 0 4px rgba(0,180,216,0.07),0 4px 20px rgba(0,0,0,0.2)}
+        .input-wrap:focus-within .i-icon{color:#00b4d8}
+        .form-group input.inp-err{border-color:rgba(255,107,107,0.45);background:rgba(255,107,107,0.025);box-shadow:0 0 0 4px rgba(255,107,107,0.06)}
+        .form-group input.inp-ok{border-color:rgba(81,207,102,0.35);background:rgba(81,207,102,0.02)}
+
+        .pass-toggle{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:#4a4a60;font-size:16px;cursor:pointer;padding:4px 6px;transition:color 0.3s ease;z-index:2;border-radius:6px}
+        .pass-toggle:hover{color:#00b4d8;background:rgba(0,180,216,0.05)}
+
+        .field-error{display:none;font-size:12px;color:#ff6b6b;margin-top:7px;padding-left:4px;align-items:center;gap:5px;animation:errSlide 0.3s ease}
+        .field-error.vis{display:flex}
+        @keyframes errSlide{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+        /* ATTEMPTS */
+        .attempts-warning{display:none;padding:12px 16px;background:rgba(254,202,87,0.06);border:1px solid rgba(254,202,87,0.12);border-radius:11px;margin-bottom:20px;font-size:12.5px;color:#feca57;align-items:center;gap:8px}
+        .attempts-warning.vis{display:flex}
+
+        /* BTN */
+        .btn-admin-login{width:100%;padding:16px;background:linear-gradient(135deg,#00b4d8,#0077b6);color:#fff;font-size:16px;font-weight:700;border:none;border-radius:14px;cursor:pointer;transition:all 0.4s ease;box-shadow:0 8px 30px rgba(0,180,216,0.22);letter-spacing:0.5px;margin-top:4px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px}
+        .btn-admin-login::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);transition:left 0.5s ease}
+        .btn-admin-login:hover::before{left:100%}
+        .btn-admin-login:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(0,180,216,0.35)}
+        .btn-admin-login:active{transform:translateY(-1px)}
+        .btn-admin-login:disabled{opacity:0.5;cursor:not-allowed;transform:none!important}
+        .btn-admin-login .btn-spin{display:none;width:20px;height:20px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite}
+        .btn-admin-login.loading .btn-spin{display:block}
+        .btn-admin-login.loading .btn-content{display:none}
+        @keyframes spin{to{transform:rotate(360deg)}}
+
+        .form-footer{text-align:center;margin-top:24px}
+        .form-footer .restricted{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12.5px;color:#4a4a60;letter-spacing:0.3px}
+        .form-footer .restricted .r-icon{font-size:14px}
+        .form-footer .back-link{display:inline-block;margin-top:14px;font-size:13px;color:#5a5a72;transition:all 0.3s ease}
+        .form-footer .back-link:hover{color:#00b4d8}
+        .form-footer .back-link span{margin-right:4px}
+
+        /* GLOBAL ALERT */
+        .global-alert{position:fixed;top:85px;left:50%;transform:translateX(-50%) translateY(-20px);padding:14px 28px;border-radius:14px;font-size:14px;font-weight:600;z-index:2000;opacity:0;visibility:hidden;transition:all 0.4s cubic-bezier(0.68,-0.55,0.265,1.55);display:flex;align-items:center;gap:10px;max-width:460px;text-align:center;backdrop-filter:blur(15px);box-shadow:0 10px 40px rgba(0,0,0,0.3)}
+        .global-alert.vis{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+        .global-alert.success{background:rgba(81,207,102,0.12);border:1px solid rgba(81,207,102,0.25);color:#51cf66}
+        .global-alert.error{background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.25);color:#ff6b6b}
+        .global-alert.warning{background:rgba(254,202,87,0.12);border:1px solid rgba(254,202,87,0.25);color:#feca57}
+
+        /* FOOTER */
+        .footer{border-top:1px solid rgba(255,255,255,0.04);padding:26px 40px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+        .footer-text{font-size:12.5px;color:#2a2a40}
+        .footer-text strong{color:#4a4a60;font-weight:600}
+
+        /* GO TOP */
+        .go-top{position:fixed;bottom:30px;right:30px;width:50px;height:50px;background:linear-gradient(135deg,#00b4d8,#0077b6);border:none;border-radius:14px;color:#fff;cursor:pointer;z-index:999;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(20px);transition:all 0.4s ease;box-shadow:0 8px 25px rgba(0,180,216,0.3)}
+        .go-top.vis{opacity:1;visibility:visible;transform:translateY(0)}
+        .go-top:hover{transform:translateY(-4px);box-shadow:0 12px 35px rgba(0,180,216,0.45)}
+
+        /* RESPONSIVE */
+        @media(max-width:860px){
+            .login-left{display:none}
+            .login-container{max-width:480px}
+            .login-right::before{display:block}
+        }
+        @media(max-width:768px){
+            .navbar{padding:0 20px}
+            .nav-hamburger{display:flex}
+            .nav-links{position:fixed;top:0;right:-100%;width:260px;height:100vh;background:rgba(12,12,20,0.98);backdrop-filter:blur(20px);flex-direction:column;justify-content:center;gap:12px;padding:30px;transition:right 0.4s ease;border-left:1px solid rgba(255,255,255,0.06)}
+            .nav-links.open{right:0}
+            .nav-links a{width:100%;text-align:center;padding:14px 20px}
+        }
+        @media(max-width:520px){
+            .page-wrapper{padding:90px 14px 40px}
+            .login-right{padding:36px 22px}
+            .form-header h1{font-size:24px}
+            .nav-logo-text{font-size:15px}
+            .login-container{border-radius:20px}
+            .global-alert{max-width:92%;font-size:13px;padding:12px 18px}
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-particles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div></div>
+<div class="scan-line"></div>
+
+<div class="global-alert" id="globalAlert"><span id="alertIcon"></span><span id="alertMsg"></span></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">
+        <div class="nav-logo-icon">🌬️</div>
+        <div class="nav-logo-text">Air Quality <span>Prediction</span></div>
+    </a>
+    <div class="nav-hamburger" id="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+    <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+    </div>
+</nav>
+
+<!-- LOGIN -->
+<div class="page-wrapper">
+    <div class="login-container">
+
+        <!-- LEFT -->
+        <div class="login-left">
+            <div class="shield-container">
+                <div class="shield-outer">
+                    <div class="shield-inner">🛡️</div>
+                </div>
+                <div class="shield-ring">
+                    <div class="shield-dot"></div>
+                </div>
+            </div>
+            <h2>Admin Portal</h2>
+            <p>Restricted access area for system administrators only. Monitor users and manage the platform securely.</p>
+            <div class="security-features">
+                <div class="sf-item">
+                    <div class="sf-icon">🔐</div>
+                    <div class="sf-text">Encrypted Authentication</div>
+                </div>
+                <div class="sf-item">
+                    <div class="sf-icon">👁️</div>
+                    <div class="sf-text">User Activity Monitoring</div>
+                </div>
+                <div class="sf-item">
+                    <div class="sf-icon">📊</div>
+                    <div class="sf-text">Full System Overview</div>
+                </div>
+                <div class="sf-item">
+                    <div class="sf-icon">⚙️</div>
+                    <div class="sf-text">Platform Management</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="login-right">
+            <div class="form-header">
+                <div class="admin-badge">
+                    <span class="a-lock">🔒</span>
+                    <span class="a-dot"></span>
+                    Admin Access
+                </div>
+                <h1>Admin Login</h1>
+                <p>Enter your administrator credentials to continue</p>
+            </div>
+
+            <div class="attempts-warning" id="attemptsWarning">
+                <span>⚠️</span>
+                <span id="attemptsText">Warning: Multiple failed attempts detected</span>
+            </div>
+
+            <form id="adminForm" novalidate>
+                <div class="form-group">
+                    <label>Email Address <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="email" id="email" placeholder="Enter admin email" autocomplete="email">
+                        <span class="i-icon">✉️</span>
+                    </div>
+                    <div class="field-error" id="emailErr"><span>  </span> <span id="emailErrTxt">Email is required</span></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Password <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="password" id="password" placeholder="Enter admin password" autocomplete="current-password">
+                        <span class="i-icon">🔒</span>
+                        <button type="button" class="pass-toggle" id="passToggle" onclick="togglePass()">👁️</button>
+                    </div>
+                    <div class="field-error" id="passErr"><span>⚠</span> <span id="passErrTxt">Password is required</span></div>
+                </div>
+
+                <button type="submit" class="btn-admin-login" id="loginBtn">
+                    <span class="btn-content">🛡️ Login as Admin</span>
+                    <span class="btn-spin"></span>
+                </button>
+            </form>
+
+            <div class="form-footer">
+                <div class="restricted">
+                    <span class="r-icon">🔒</span>
+                    Authorized personnel access only
+                </div>
+                <a href="index.html" class="back-link"><span>←</span> Back to Home</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-text"><strong>Air Quality Prediction System</strong> &nbsp;•&nbsp; © 2026 All Rights Reserved</div>
+</footer>
+
+<!-- GO TOP -->
+<button class="go-top" id="goTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
+
+<script>
+// ADMIN CREDENTIALS
+var ADMIN_EMAIL = 'airquality@gmail.com';
+var ADMIN_PASS = 'AirQuality@1234';
+
+// FAILED ATTEMPTS TRACKER
+var failedAttempts = 0;
+var lockoutUntil = 0;
+
+// CHECK IF ALREADY LOGGED IN
+(function(){
+    try{
+        if(localStorage.getItem('adminLoggedIn') === 'true'){
+            window.location.href = 'admin-dashboard.html';
+            return;
+        }
+    }catch(e){}
+})();
+
+// NAVBAR SCROLL
+window.addEventListener('scroll', function(){
+    var n = document.getElementById('navbar');
+    var g = document.getElementById('goTopBtn');
+    if(window.scrollY > 50) n.classList.add('scrolled'); else n.classList.remove('scrolled');
+    if(window.scrollY > 300) g.classList.add('vis'); else g.classList.remove('vis');
+});
+
+// MOBILE MENU
+function toggleMenu(){
+    document.getElementById('navLinks').classList.toggle('open');
+    document.getElementById('hamburger').classList.toggle('open');
+}
+document.querySelectorAll('.nav-links a').forEach(function(l){
+    l.addEventListener('click', function(){
+        document.getElementById('navLinks').classList.remove('open');
+        document.getElementById('hamburger').classList.remove('open');
+    });
+});
+
+// PASSWORD TOGGLE
+function togglePass(){
+    var f = document.getElementById('password');
+    var b = document.getElementById('passToggle');
+    if(f.type === 'password'){f.type='text';b.textContent='🙈';}
+    else{f.type='password';b.textContent='👁️';}
+}
+
+// ALERT
+var alertTO;
+function showAlert(type, msg){
+    var a = document.getElementById('globalAlert');
+    var ic = document.getElementById('alertIcon');
+    var ms = document.getElementById('alertMsg');
+    clearTimeout(alertTO);
+    a.classList.remove('vis','success','error','warning');
+    ic.textContent = type==='success'?'✅':type==='error'?'❌':'⚠️';
+    ms.textContent = msg;
+    a.classList.add(type);
+    setTimeout(function(){a.classList.add('vis');},50);
+    alertTO = setTimeout(function(){a.classList.remove('vis');},4500);
+}
+
+// CLEAR ERRORS ON FOCUS
+document.getElementById('email').addEventListener('focus', function(){
+    this.classList.remove('inp-err');
+    document.getElementById('emailErr').classList.remove('vis');
+});
+document.getElementById('password').addEventListener('focus', function(){
+    this.classList.remove('inp-err');
+    document.getElementById('passErr').classList.remove('vis');
+});
+
+// FORM SUBMIT
+document.getElementById('adminForm').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    // CHECK LOCKOUT
+    if(Date.now() < lockoutUntil){
+        var secs = Math.ceil((lockoutUntil - Date.now()) / 1000);
+        showAlert('warning', 'Account temporarily locked. Try again in ' + secs + ' seconds.');
+        return;
+    }
+
+    var email = document.getElementById('email').value.trim();
+    var password = document.getElementById('password').value;
+    var valid = true;
+
+    // VALIDATE EMAIL
+    if(!email){
+        document.getElementById('email').classList.add('inp-err');
+        document.getElementById('emailErrTxt').textContent = 'Admin email is required';
+        document.getElementById('emailErr').classList.add('vis');
+        valid = false;
+    } else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        document.getElementById('email').classList.add('inp-err');
+        document.getElementById('emailErrTxt').textContent = 'Enter a valid email address';
+        document.getElementById('emailErr').classList.add('vis');
+        valid = false;
+    }
+
+    // VALIDATE PASSWORD
+    if(!password){
+        document.getElementById('password').classList.add('inp-err');
+        document.getElementById('passErrTxt').textContent = 'Admin password is required';
+        document.getElementById('passErr').classList.add('vis');
+        valid = false;
+    }
+
+    if(!valid){
+        showAlert('error', 'Please fill in all required fields');
+        return;
+    }
+
+    // LOADING
+    var btn = document.getElementById('loginBtn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    setTimeout(function(){
+        // CHECK CREDENTIALS
+        if(email.toLowerCase() === ADMIN_EMAIL && password === ADMIN_PASS){
+            // SUCCESS
+            failedAttempts = 0;
+            document.getElementById('attemptsWarning').classList.remove('vis');
+
+            document.getElementById('email').classList.add('inp-ok');
+            document.getElementById('password').classList.add('inp-ok');
+
+            localStorage.setItem('adminLoggedIn', 'true');
+
+            showAlert('success', 'Authentication successful! Redirecting...');
+
+            btn.classList.remove('loading');
+            btn.disabled = false;
+
+            setTimeout(function(){
+                window.location.href = 'admin-dashboard.html';
+            }, 1800);
+
+        } else {
+            // FAILED
+            failedAttempts++;
+
+            if(email.toLowerCase() !== ADMIN_EMAIL){
+                document.getElementById('email').classList.add('inp-err');
+                document.getElementById('emailErrTxt').textContent = 'Email does not match admin records';
+                document.getElementById('emailErr').classList.add('vis');
+            }
+
+            if(password !== ADMIN_PASS){
+                document.getElementById('password').classList.add('inp-err');
+                document.getElementById('passErrTxt').textContent = 'Incorrect admin password';
+                document.getElementById('passErr').classList.add('vis');
+            }
+
+            showAlert('error', 'Invalid admin credentials');
+
+            // SHOW ATTEMPTS WARNING
+            if(failedAttempts >= 2){
+                var warn = document.getElementById('attemptsWarning');
+                var remaining = 5 - failedAttempts;
+                if(remaining > 0){
+                    document.getElementById('attemptsText').textContent = 'Warning: ' + failedAttempts + ' failed attempts. ' + remaining + ' attempts remaining before temporary lockout.';
+                    warn.classList.add('vis');
+                }
+            }
+
+            // LOCKOUT AFTER 5 FAILED ATTEMPTS
+            if(failedAttempts >= 5){
+                lockoutUntil = Date.now() + 30000; // 30 seconds
+                document.getElementById('attemptsText').textContent = 'Too many failed attempts. Account locked for 30 seconds.';
+                document.getElementById('attemptsWarning').classList.add('vis');
+                showAlert('warning', 'Account temporarily locked for 30 seconds');
+
+                // Auto unlock timer
+                setTimeout(function(){
+                    failedAttempts = 0;
+                    lockoutUntil = 0;
+                    document.getElementById('attemptsWarning').classList.remove('vis');
+                }, 30000);
+            }
+
+            // SHAKE
+            var container = document.querySelector('.login-container');
+            container.style.animation = 'none';
+            container.offsetHeight;
+            container.style.animation = 'formShake 0.5s ease';
+
+            btn.classList.remove('loading');
+            btn.disabled = false;
+        }
+    }, 1500);
+});
+
+// SHAKE ANIMATION
+var shakeCSS = document.createElement('style');
+shakeCSS.textContent = '@keyframes formShake{0%,100%{transform:translateX(0)}15%{transform:translateX(-8px)}30%{transform:translateX(8px)}45%{transform:translateX(-6px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}90%{transform:translateX(3px)}}';
+document.head.appendChild(shakeCSS);
+
+// ENTER KEY
+document.querySelectorAll('#adminForm input').forEach(function(inp){
+    inp.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){
+            e.preventDefault();
+            document.getElementById('adminForm').dispatchEvent(new Event('submit'));
+        }
+    });
+});
+</script>
+</body>
+</html>

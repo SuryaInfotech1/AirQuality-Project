@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict AQI - Air Quality Prediction System</title>
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0a0a0f;color:#e0e0e0;line-height:1.6;overflow-x:hidden;min-height:100vh;display:flex;flex-direction:column}
+        a{text-decoration:none;color:inherit}
+
+        .bg-particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
+        .bg-particles span{position:absolute;display:block;background:rgba(100,180,255,0.1);border-radius:50%;animation:floatP linear infinite}
+        .bg-particles span:nth-child(1){left:7%;width:3px;height:3px;animation-duration:19s}
+        .bg-particles span:nth-child(2){left:22%;width:5px;height:5px;animation-duration:23s;animation-delay:1.5s}
+        .bg-particles span:nth-child(3){left:37%;width:2px;height:2px;animation-duration:16s;animation-delay:3s}
+        .bg-particles span:nth-child(4){left:52%;width:6px;height:6px;animation-duration:26s;animation-delay:0.5s}
+        .bg-particles span:nth-child(5){left:67%;width:3px;height:3px;animation-duration:21s;animation-delay:2s}
+        .bg-particles span:nth-child(6){left:80%;width:4px;height:4px;animation-duration:18s;animation-delay:4s}
+        .bg-particles span:nth-child(7){left:92%;width:5px;height:5px;animation-duration:24s;animation-delay:5s}
+        .bg-particles span:nth-child(8){left:45%;width:3px;height:3px;animation-duration:20s;animation-delay:6s}
+        @keyframes floatP{0%{transform:translateY(100vh) rotate(0deg);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-10vh) rotate(720deg);opacity:0}}
+
+        .bg-orbs{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
+        .bg-orbs .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.3;animation:orbD 14s ease-in-out infinite}
+        .bg-orbs .orb:nth-child(1){width:320px;height:320px;background:rgba(0,119,182,0.1);top:5%;right:-6%;animation-duration:16s}
+        .bg-orbs .orb:nth-child(2){width:260px;height:260px;background:rgba(0,180,216,0.07);bottom:10%;left:-5%;animation-delay:3s;animation-duration:18s}
+        @keyframes orbD{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(25px,-18px) scale(1.04)}66%{transform:translate(-18px,25px) scale(0.96)}}
+
+        /* NAVBAR */
+        .navbar{position:fixed;top:0;left:0;width:100%;z-index:1000;padding:0 40px;height:70px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,10,15,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,180,255,0.08);transition:all 0.4s ease}
+        .navbar.scrolled{background:rgba(10,10,15,0.95);box-shadow:0 4px 30px rgba(0,0,0,0.5);border-bottom-color:rgba(100,180,255,0.15)}
+        .nav-logo{display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.3s ease}
+        .nav-logo:hover{transform:scale(1.02)}
+        .nav-logo-icon{width:42px;height:42px;background:linear-gradient(135deg,#00b4d8,#0077b6);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 15px rgba(0,180,216,0.3);position:relative;overflow:hidden}
+        .nav-logo-icon::after{content:'';position:absolute;width:100%;height:100%;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,0.2) 50%,transparent 60%);animation:shimmer 3s infinite}
+        @keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+        .nav-logo-text{font-size:18px;font-weight:700;color:#fff;letter-spacing:0.5px}
+        .nav-logo-text span{color:#00b4d8}
+        .nav-links{display:flex;align-items:center;gap:8px}
+        .nav-links a{padding:10px 22px;border-radius:10px;font-size:14.5px;font-weight:500;color:#a0a0b0;transition:all 0.3s ease;letter-spacing:0.3px}
+        .nav-links a:hover{color:#fff;background:rgba(100,180,255,0.08)}
+        .nav-links a.active{color:#fff;background:rgba(0,180,216,0.15);border:1px solid rgba(0,180,216,0.25)}
+        .nav-links a.nav-logout{color:#ff6b6b;border:1px solid rgba(255,107,107,0.2)}
+        .nav-links a.nav-logout:hover{background:rgba(255,107,107,0.08);border-color:rgba(255,107,107,0.4);color:#ff8787}
+        .nav-hamburger{display:none;flex-direction:column;cursor:pointer;gap:5px;z-index:1001}
+        .nav-hamburger span{width:26px;height:2.5px;background:#fff;border-radius:4px;transition:all 0.3s ease}
+        .nav-hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+        .nav-hamburger.open span:nth-child(2){opacity:0}
+        .nav-hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+
+        /* MAIN */
+        .main-content{flex:1;position:relative;z-index:1;padding:100px 30px 60px;max-width:1200px;width:100%;margin:0 auto}
+
+        /* PAGE HEADER */
+        .page-header{text-align:center;margin-bottom:40px;animation:fadeInUp 0.7s ease-out}
+        @keyframes fadeInUp{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+        .page-header-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;background:rgba(0,180,216,0.08);border:1px solid rgba(0,180,216,0.15);border-radius:50px;font-size:12px;color:#00b4d8;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:16px}
+        .page-header-badge .bdot{width:6px;height:6px;background:#00b4d8;border-radius:50%;animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.4)}}
+        .page-header h1{font-size:36px;font-weight:800;color:#fff;letter-spacing:-0.5px;margin-bottom:10px}
+        .page-header h1 .grad{background:linear-gradient(135deg,#00b4d8,#48cae4,#90e0ef);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .page-header p{font-size:16px;color:#6a6a80;max-width:550px;margin:0 auto;line-height:1.7}
+
+        /* FORM CARD */
+        .form-card{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:24px;padding:44px;position:relative;overflow:hidden;animation:fadeInUp 0.8s ease-out 0.1s both}
+        .form-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#00b4d8,#0077b6,#00b4d8);background-size:200% 100%;animation:gradSlide 3s ease infinite}
+        @keyframes gradSlide{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+        .form-card-glow{position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(0,180,216,0.06) 0%,transparent 70%);pointer-events:none}
+
+        .form-section-title{display:flex;align-items:center;gap:10px;margin-bottom:22px;margin-top:8px;position:relative;z-index:1}
+        .form-section-title .fs-icon{width:36px;height:36px;background:rgba(0,180,216,0.1);border:1px solid rgba(0,180,216,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+        .form-section-title h3{font-size:18px;font-weight:700;color:#fff}
+        .form-section-title .fs-line{flex:1;height:1px;background:rgba(255,255,255,0.06)}
+
+        /* FORM GRID */
+        .form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;position:relative;z-index:1}
+        .form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:10px;position:relative;z-index:1}
+        .form-group{position:relative}
+        .form-group label{display:block;font-size:13px;font-weight:600;color:#a0a0b0;margin-bottom:7px;letter-spacing:0.3px}
+        .form-group label .req{color:#ff6b6b;margin-left:2px}
+        .form-group label .range-hint{float:right;font-size:11px;color:#4a4a60;font-weight:500}
+        .input-wrap{position:relative}
+        .input-wrap .i-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;color:#4a4a60;pointer-events:none;z-index:2;transition:color 0.3s ease}
+        .form-group input{width:100%;padding:13px 14px 13px 42px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#fff;font-size:14px;font-family:inherit;transition:all 0.3s ease;outline:none}
+        .form-group input::placeholder{color:#3a3a50;font-size:13px}
+        .form-group input:focus{border-color:rgba(0,180,216,0.5);background:rgba(0,180,216,0.03);box-shadow:0 0 0 4px rgba(0,180,216,0.08),0 4px 20px rgba(0,0,0,0.2)}
+        .input-wrap:focus-within .i-icon{color:#00b4d8}
+        .form-group input.err{border-color:rgba(255,107,107,0.5);background:rgba(255,107,107,0.03);box-shadow:0 0 0 4px rgba(255,107,107,0.06)}
+        .form-group input.ok{border-color:rgba(81,207,102,0.4);background:rgba(81,207,102,0.03)}
+        .field-error{display:none;font-size:11.5px;color:#ff6b6b;margin-top:5px;padding-left:4px;align-items:center;gap:4px;animation:errIn 0.3s ease}
+        .field-error.vis{display:flex}
+        @keyframes errIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+        /* SUBMIT BTN */
+        .btn-predict{width:100%;padding:17px;background:linear-gradient(135deg,#00b4d8,#0077b6);color:#fff;font-size:17px;font-weight:700;border:none;border-radius:14px;cursor:pointer;transition:all 0.4s ease;box-shadow:0 8px 30px rgba(0,180,216,0.25);letter-spacing:0.5px;margin-top:30px;position:relative;overflow:hidden;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px}
+        .btn-predict::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);transition:left 0.5s ease}
+        .btn-predict:hover::before{left:100%}
+        .btn-predict:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(0,180,216,0.4)}
+        .btn-predict:active{transform:translateY(-1px)}
+        .btn-predict:disabled{opacity:0.6;cursor:not-allowed;transform:none!important}
+        .btn-predict .btn-spin{display:none;width:22px;height:22px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite}
+        .btn-predict.loading .btn-spin{display:block}
+        .btn-predict.loading .btn-label{display:none}
+        @keyframes spin{to{transform:rotate(360deg)}}
+
+        /* RESULT SECTION */
+        .result-section{margin-top:40px;display:none;animation:fadeInUp 0.6s ease-out}
+        .result-section.vis{display:block}
+        .result-card{border-radius:22px;padding:44px;text-align:center;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02)}
+        .result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:22px 22px 0 0}
+        .result-card.good::before{background:linear-gradient(90deg,#51cf66,#2b9e3e)}
+        .result-card.moderate::before{background:linear-gradient(90deg,#feca57,#e0a800)}
+        .result-card.poor::before{background:linear-gradient(90deg,#ff9f43,#e55039)}
+        .result-card.verypoor::before{background:linear-gradient(90deg,#ff6b6b,#ee5a24)}
+        .result-card.hazardous::before{background:linear-gradient(90deg,#c0392b,#6c0000)}
+
+        .result-header{margin-bottom:28px}
+        .result-header .result-icon{font-size:56px;margin-bottom:14px;animation:bounceIn 0.6s ease-out}
+        @keyframes bounceIn{0%{transform:scale(0);opacity:0}50%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+        .result-header .result-city{font-size:14px;color:#7a7a90;margin-bottom:4px;letter-spacing:0.5px}
+        .result-header .result-date{font-size:12px;color:#5a5a70}
+
+        .aqi-display{margin:24px 0}
+        .aqi-number{font-size:72px;font-weight:900;letter-spacing:-2px;line-height:1;margin-bottom:8px}
+        .aqi-label{font-size:13px;color:#7a7a90;text-transform:uppercase;letter-spacing:2px;font-weight:600}
+        .aqi-category{display:inline-flex;align-items:center;gap:8px;padding:10px 26px;border-radius:50px;font-size:16px;font-weight:700;margin-top:18px;letter-spacing:0.5px}
+
+        .result-card.good .aqi-number{color:#51cf66}
+        .result-card.good .aqi-category{background:rgba(81,207,102,0.1);color:#51cf66;border:1px solid rgba(81,207,102,0.2)}
+        .result-card.moderate .aqi-number{color:#feca57}
+        .result-card.moderate .aqi-category{background:rgba(254,202,87,0.1);color:#feca57;border:1px solid rgba(254,202,87,0.2)}
+        .result-card.poor .aqi-number{color:#ff9f43}
+        .result-card.poor .aqi-category{background:rgba(255,159,67,0.1);color:#ff9f43;border:1px solid rgba(255,159,67,0.2)}
+        .result-card.verypoor .aqi-number{color:#ff6b6b}
+        .result-card.verypoor .aqi-category{background:rgba(255,107,107,0.1);color:#ff6b6b;border:1px solid rgba(255,107,107,0.2)}
+        .result-card.hazardous .aqi-number{color:#c0392b}
+        .result-card.hazardous .aqi-category{background:rgba(192,57,43,0.12);color:#e74c3c;border:1px solid rgba(192,57,43,0.25)}
+
+        .result-details{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px;padding-top:28px;border-top:1px solid rgba(255,255,255,0.06)}
+        .rd-item{padding:16px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:14px;transition:all 0.3s ease}
+        .rd-item:hover{border-color:rgba(0,180,216,0.15);transform:translateY(-3px)}
+        .rd-item .rd-val{font-size:20px;font-weight:800;color:#fff;margin-bottom:3px}
+        .rd-item .rd-lbl{font-size:11.5px;color:#6a6a80;font-weight:500;letter-spacing:0.3px}
+
+        .health-advisory{margin-top:24px;padding:18px 24px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:14px;text-align:left}
+        .health-advisory h4{font-size:14px;font-weight:700;color:#fff;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+        .health-advisory p{font-size:13px;color:#7a7a90;line-height:1.7}
+
+        .btn-new{display:inline-flex;align-items:center;gap:8px;padding:13px 30px;background:rgba(255,255,255,0.05);color:#a0a0b0;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,0.08);border-radius:12px;cursor:pointer;transition:all 0.3s ease;margin-top:24px}
+        .btn-new:hover{background:rgba(0,180,216,0.08);color:#fff;border-color:rgba(0,180,216,0.2);transform:translateY(-2px)}
+
+        /* GLOBAL ALERT */
+        .global-alert{position:fixed;top:85px;left:50%;transform:translateX(-50%) translateY(-20px);padding:14px 28px;border-radius:14px;font-size:14px;font-weight:600;z-index:2000;opacity:0;visibility:hidden;transition:all 0.4s cubic-bezier(0.68,-0.55,0.265,1.55);display:flex;align-items:center;gap:10px;max-width:460px;text-align:center;backdrop-filter:blur(15px);box-shadow:0 10px 40px rgba(0,0,0,0.3)}
+        .global-alert.vis{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+        .global-alert.error{background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.25);color:#ff6b6b}
+        .global-alert.success{background:rgba(81,207,102,0.12);border:1px solid rgba(81,207,102,0.25);color:#51cf66}
+
+        /* LOGOUT MODAL */
+        .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all 0.3s ease}
+        .modal-overlay.vis{opacity:1;visibility:visible}
+        .modal-box{background:rgba(18,18,28,0.98);border:1px solid rgba(255,255,255,0.08);border-radius:22px;padding:40px;max-width:420px;width:90%;text-align:center;transform:scale(0.9) translateY(20px);transition:all 0.4s cubic-bezier(0.68,-0.55,0.265,1.55)}
+        .modal-overlay.vis .modal-box{transform:scale(1) translateY(0)}
+        .modal-box .m-icon{font-size:48px;margin-bottom:18px}
+        .modal-box h3{font-size:22px;font-weight:800;color:#fff;margin-bottom:10px}
+        .modal-box p{font-size:14.5px;color:#7a7a90;margin-bottom:28px;line-height:1.6}
+        .modal-btns{display:flex;gap:14px;justify-content:center}
+        .m-btn{padding:13px 32px;border-radius:12px;font-size:14.5px;font-weight:700;border:none;cursor:pointer;transition:all 0.3s ease;letter-spacing:0.3px}
+        .m-btn.cancel{background:rgba(255,255,255,0.05);color:#a0a0b0;border:1px solid rgba(255,255,255,0.08)}
+        .m-btn.cancel:hover{background:rgba(255,255,255,0.08);color:#fff}
+        .m-btn.confirm{background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;box-shadow:0 6px 20px rgba(255,107,107,0.25)}
+        .m-btn.confirm:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,107,107,0.4)}
+
+        /* FOOTER */
+        .footer{border-top:1px solid rgba(255,255,255,0.05);padding:28px 40px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+        .footer-text{font-size:13px;color:#3a3a50}
+        .footer-text strong{color:#5a5a70;font-weight:600}
+
+        /* GO TOP */
+        .go-top{position:fixed;bottom:30px;right:30px;width:50px;height:50px;background:linear-gradient(135deg,#00b4d8,#0077b6);border:none;border-radius:14px;color:#fff;cursor:pointer;z-index:999;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(20px);transition:all 0.4s ease;box-shadow:0 8px 25px rgba(0,180,216,0.3)}
+        .go-top.vis{opacity:1;visibility:visible;transform:translateY(0)}
+        .go-top:hover{transform:translateY(-4px);box-shadow:0 12px 35px rgba(0,180,216,0.45)}
+
+        /* RESPONSIVE */
+        @media(max-width:1024px){.form-grid{grid-template-columns:repeat(2,1fr)}.result-details{grid-template-columns:repeat(3,1fr)}}
+        @media(max-width:768px){
+            .navbar{padding:0 20px}
+            .nav-hamburger{display:flex}
+            .nav-links{position:fixed;top:0;right:-100%;width:280px;height:100vh;background:rgba(12,12,20,0.98);backdrop-filter:blur(20px);flex-direction:column;justify-content:center;gap:12px;padding:30px;transition:right 0.4s ease;border-left:1px solid rgba(255,255,255,0.06)}
+            .nav-links.open{right:0}
+            .nav-links a{width:100%;text-align:center;padding:14px 20px}
+            .main-content{padding:90px 16px 40px}
+            .form-card{padding:28px 20px}
+            .form-grid{grid-template-columns:1fr 1fr}
+            .form-grid-2{grid-template-columns:1fr}
+            .result-details{grid-template-columns:1fr 1fr}
+            .page-header h1{font-size:28px}
+        }
+        @media(max-width:520px){
+            .nav-logo-text{font-size:15px}
+            .form-grid{grid-template-columns:1fr}
+            .result-details{grid-template-columns:1fr}
+            .form-card{padding:24px 16px}
+            .aqi-number{font-size:56px}
+            .page-header h1{font-size:24px}
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-particles"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div></div>
+
+<div class="global-alert" id="globalAlert"><span id="alertIcon"></span><span id="alertMsg"></span></div>
+
+<div class="modal-overlay" id="logoutModal">
+    <div class="modal-box">
+        <div class="m-icon">👋</div>
+        <h3>Confirm Logout</h3>
+        <p>Are you sure you want to log out? You'll need to sign in again to access the prediction system.</p>
+        <div class="modal-btns">
+            <button class="m-btn cancel" onclick="closeModal()">Cancel</button>
+            <button class="m-btn confirm" onclick="confirmLogout()">Logout</button>
+        </div>
+    </div>
+</div>
+
+<nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">
+        <div class="nav-logo-icon">🌬️</div>
+        <div class="nav-logo-text">Air Quality <span>Prediction</span></div>
+    </a>
+    <div class="nav-hamburger" id="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+    <div class="nav-links" id="navLinks">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="predict.html" class="active">Predict</a>
+        <a href="#" class="nav-logout" onclick="showModal(event)">Logout</a>
+    </div>
+</nav>
+
+<div class="main-content">
+
+    <div class="page-header">
+        <div class="page-header-badge"><span class="bdot"></span>Prediction Engine</div>
+        <h1>Air Quality <span class="grad">Prediction</span></h1>
+        <p>Enter pollutant concentration values to calculate the Air Quality Index and determine environmental conditions.</p>
+    </div>
+
+    <div class="form-card">
+        <div class="form-card-glow"></div>
+
+        <form id="predictForm" novalidate>
+
+            <div class="form-section-title">
+                <div class="fs-icon">📍</div>
+                <h3>Location & Date</h3>
+                <div class="fs-line"></div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label>City Name <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="text" id="city" placeholder="Enter city name" autocomplete="off">
+                        <span class="i-icon">🏙️</span>
+                    </div>
+                    <div class="field-error" id="cityErr"><span>⚠</span> <span class="err-txt">City name is required</span></div>
+                </div>
+                <div class="form-group">
+                    <label>Date <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="date" id="dateVal" style="padding-left:14px">
+                    </div>
+                    <div class="field-error" id="dateErr"><span>⚠</span> <span class="err-txt">Date is required</span></div>
+                </div>
+            </div>
+
+            <div class="form-section-title" style="margin-top:28px">
+                <div class="fs-icon">🧪</div>
+                <h3>Pollutant Values</h3>
+                <div class="fs-line"></div>
+            </div>
+
+            <div class="form-grid" id="pollutantGrid"></div>
+
+            <button type="submit" class="btn-predict" id="predictBtn">
+                <span class="btn-label">🔬 Predict AQI</span>
+                <span class="btn-spin"></span>
+            </button>
+        </form>
+    </div>
+
+    <div class="result-section" id="resultSection">
+        <div class="result-card" id="resultCard">
+            <div class="result-header">
+                <div class="result-icon" id="resultIcon">🌍</div>
+                <div class="result-city" id="resultCity">City</div>
+                <div class="result-date" id="resultDate">Date</div>
+            </div>
+            <div class="aqi-display">
+                <div class="aqi-number" id="aqiNumber">0</div>
+                <div class="aqi-label">Air Quality Index</div>
+                <div class="aqi-category" id="aqiCategory">—</div>
+            </div>
+            <div class="result-details" id="resultDetails"></div>
+            <div class="health-advisory" id="healthAdvisory">
+                <h4>💡 Health Advisory</h4>
+                <p id="advisoryText">—</p>
+            </div>
+            <button class="btn-new" onclick="resetForm()">🔄 New Prediction</button>
+        </div>
+    </div>
+
+</div>
+
+<footer class="footer">
+    <div class="footer-text"><strong>Air Quality Prediction System</strong> &nbsp;•&nbsp; © 2026 All Rights Reserved</div>
+</footer>
+
+<button class="go-top" id="goTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
+
+<script>
+// AUTH CHECK
+(function(){
+    var u=null;
+    try{u=JSON.parse(localStorage.getItem('currentUser'))}catch(e){}
+    if(!u||!u.email){window.location.href='login.html';return}
+})();
+
+// POLLUTANT CONFIG
+var pollutants=[
+    {id:'pm25',label:'PM2.5',icon:'🔴',min:0,max:500,unit:'µg/m³',placeholder:'0 – 500'},
+    {id:'pm10',label:'PM10',icon:'🟠',min:0,max:600,unit:'µg/m³',placeholder:'0 – 600'},
+    {id:'no',label:'NO',icon:'🟡',min:0,max:200,unit:'µg/m³',placeholder:'0 – 200'},
+    {id:'no2',label:'NO₂',icon:'🟤',min:0,max:200,unit:'µg/m³',placeholder:'0 – 200'},
+    {id:'nox',label:'NOx',icon:'🟣',min:0,max:300,unit:'µg/m³',placeholder:'0 – 300'},
+    {id:'nh3',label:'NH₃',icon:'🔵',min:0,max:400,unit:'µg/m³',placeholder:'0 – 400'},
+    {id:'co',label:'CO',icon:'⚫',min:0,max:10,unit:'mg/m³',placeholder:'0 – 10'},
+    {id:'so2',label:'SO₂',icon:'🟢',min:0,max:200,unit:'µg/m³',placeholder:'0 – 200'},
+    {id:'o3',label:'O₃',icon:'🔶',min:0,max:300,unit:'µg/m³',placeholder:'0 – 300'},
+    {id:'benzene',label:'Benzene',icon:'💎',min:0,max:50,unit:'µg/m³',placeholder:'0 – 50'},
+    {id:'toluene',label:'Toluene',icon:'🧪',min:0,max:50,unit:'µg/m³',placeholder:'0 – 50'},
+    {id:'xylene',label:'Xylene',icon:'⚗️',min:0,max:50,unit:'µg/m³',placeholder:'0 – 50'}
+];
+
+// BUILD POLLUTANT INPUTS
+var grid=document.getElementById('pollutantGrid');
+pollutants.forEach(function(p){
+    var html='<div class="form-group">';
+    html+='<label>'+p.label+' <span class="req">*</span><span class="range-hint">'+p.placeholder+' '+p.unit+'</span></label>';
+    html+='<div class="input-wrap">';
+    html+='<input type="number" id="'+p.id+'" placeholder="'+p.placeholder+'" min="'+p.min+'" max="'+p.max+'" step="any" autocomplete="off">';
+    html+='<span class="i-icon">'+p.icon+'</span>';
+    html+='</div>';
+    html+='<div class="field-error" id="'+p.id+'Err"><span>⚠</span> <span class="err-txt">Valid value required ('+p.placeholder+')</span></div>';
+    html+='</div>';
+    grid.innerHTML+=html;
+});
+
+// SET TODAY DATE
+document.getElementById('dateVal').value=new Date().toISOString().split('T')[0];
+
+// FOCUS CLEAR ERRORS
+document.querySelectorAll('.form-group input').forEach(function(inp){
+    inp.addEventListener('focus',function(){
+        this.classList.remove('err','ok');
+        var eg=this.closest('.form-group').querySelector('.field-error');
+        if(eg)eg.classList.remove('vis');
+    });
+});
+
+// NAVBAR
+window.addEventListener('scroll',function(){
+    var n=document.getElementById('navbar'),g=document.getElementById('goTopBtn');
+    if(window.scrollY>50)n.classList.add('scrolled');else n.classList.remove('scrolled');
+    if(window.scrollY>300)g.classList.add('vis');else g.classList.remove('vis');
+});
+
+function toggleMenu(){document.getElementById('navLinks').classList.toggle('open');document.getElementById('hamburger').classList.toggle('open')}
+document.querySelectorAll('.nav-links a').forEach(function(l){l.addEventListener('click',function(){document.getElementById('navLinks').classList.remove('open');document.getElementById('hamburger').classList.remove('open')})});
+
+// MODAL
+function showModal(e){if(e)e.preventDefault();document.getElementById('logoutModal').classList.add('vis')}
+function closeModal(){document.getElementById('logoutModal').classList.remove('vis')}
+function confirmLogout(){localStorage.removeItem('currentUser');window.location.href='login.html'}
+document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+
+// ALERT
+var alertTO;
+function showAlert(type,msg){
+    var a=document.getElementById('globalAlert'),ic=document.getElementById('alertIcon'),ms=document.getElementById('alertMsg');
+    clearTimeout(alertTO);
+    a.classList.remove('vis','success','error');
+    ic.textContent=type==='success'?'✅':'❌';
+    ms.textContent=msg;
+    a.classList.add(type);
+    setTimeout(function(){a.classList.add('vis')},50);
+    alertTO=setTimeout(function(){a.classList.remove('vis')},4500);
+}
+
+// VALIDATE FIELD
+function vField(id,errId,minV,maxV,label){
+    var inp=document.getElementById(id);
+    var errDiv=document.getElementById(errId);
+    var errTxt=errDiv.querySelector('.err-txt');
+    var val=inp.value.trim();
+
+    if(val===''){
+        inp.classList.add('err');inp.classList.remove('ok');
+        errTxt.textContent=label+' is required';
+        errDiv.classList.add('vis');
+        return false;
+    }
+
+    var num=parseFloat(val);
+    if(isNaN(num)){
+        inp.classList.add('err');inp.classList.remove('ok');
+        errTxt.textContent='Enter a valid number';
+        errDiv.classList.add('vis');
+        return false;
+    }
+    if(num<minV||num>maxV){
+        inp.classList.add('err');inp.classList.remove('ok');
+        errTxt.textContent=label+' must be between '+minV+' and '+maxV;
+        errDiv.classList.add('vis');
+        return false;
+    }
+
+    inp.classList.remove('err');inp.classList.add('ok');
+    errDiv.classList.remove('vis');
+    return true;
+}
+
+// FORM SUBMIT
+document.getElementById('predictForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var valid=true;
+
+    // City
+    var cityInp=document.getElementById('city');
+    var cityErr=document.getElementById('cityErr');
+    if(!cityInp.value.trim()){
+        cityInp.classList.add('err');cityErr.classList.add('vis');
+        cityErr.querySelector('.err-txt').textContent='City name is required';
+        valid=false;
+    }else{cityInp.classList.remove('err');cityInp.classList.add('ok');cityErr.classList.remove('vis')}
+
+    // Date
+    var dateInp=document.getElementById('dateVal');
+    var dateErr=document.getElementById('dateErr');
+    if(!dateInp.value){
+        dateInp.classList.add('err');dateErr.classList.add('vis');
+        dateErr.querySelector('.err-txt').textContent='Date is required';
+        valid=false;
+    }else{dateInp.classList.remove('err');dateInp.classList.add('ok');dateErr.classList.remove('vis')}
+
+    // Pollutants
+    pollutants.forEach(function(p){
+        if(!vField(p.id,p.id+'Err',p.min,p.max,p.label))valid=false;
+    });
+
+    if(!valid){
+        showAlert('error','Please fix all errors before predicting');
+        return;
+    }
+
+    // GET VALUES
+    var vals={};
+    pollutants.forEach(function(p){vals[p.id]=parseFloat(document.getElementById(p.id).value)});
+
+    // LOADING
+    var btn=document.getElementById('predictBtn');
+    btn.classList.add('loading');btn.disabled=true;
+
+    setTimeout(function(){
+        // AQI CALCULATION
+        var aqiScore=(0.25*vals.pm25)+(0.15*vals.pm10)+(0.10*vals.no2)+(0.10*vals.nox)+(0.10*vals.so2)+(0.10*vals.o3)+(0.10*vals.co*10)+(0.10*vals.nh3);
+        var aqi=Math.round(aqiScore);
+        if(aqi<0)aqi=0;
+
+        // CLASSIFICATION
+        var cat,cls,icon,color,advisory;
+        if(aqi<=50){
+            cat='Good';cls='good';icon='😊';color='#51cf66';
+            advisory='Air quality is satisfactory and poses little or no health risk. Enjoy outdoor activities freely!';
+        }else if(aqi<=100){
+            cat='Moderate';cls='moderate';icon='😐';color='#feca57';
+            advisory='Air quality is acceptable. Unusually sensitive individuals should consider reducing prolonged outdoor exertion.';
+        }else if(aqi<=200){
+            cat='Poor';cls='poor';icon='😷';color='#ff9f43';
+            advisory='Members of sensitive groups may experience health effects. The general public is less likely to be affected. Limit outdoor activities.';
+        }else if(aqi<=300){
+            cat='Very Poor';cls='verypoor';icon='🤢';color='#ff6b6b';
+            advisory='Health alert: The risk of health effects is increased for everyone. Avoid prolonged outdoor exertion and stay indoors if possible.';
+        }else{
+            cat='Hazardous';cls='hazardous';icon='☠️';color='#c0392b';
+            advisory='Health warning of emergency conditions: everyone is more likely to be affected. Stay indoors, keep windows closed, and use air purifiers.';
+        }
+
+        // DISPLAY RESULT
+        var rc=document.getElementById('resultCard');
+        rc.className='result-card '+cls;
+        document.getElementById('resultIcon').textContent=icon;
+        document.getElementById('resultCity').textContent='📍 '+document.getElementById('city').value.trim();
+        var dVal=document.getElementById('dateVal').value;
+        var dObj=new Date(dVal+'T00:00:00');
+        document.getElementById('resultDate').textContent='📅 '+dObj.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+        document.getElementById('aqiNumber').textContent=aqi;
+        document.getElementById('aqiCategory').textContent=icon+' '+cat;
+        document.getElementById('advisoryText').textContent=advisory;
+
+        // KEY POLLUTANTS DETAILS
+        var detailsHTML='';
+        var keyPollutants=[
+            {label:'PM2.5',val:vals.pm25,unit:'µg/m³'},
+            {label:'PM10',val:vals.pm10,unit:'µg/m³'},
+            {label:'NO₂',val:vals.no2,unit:'µg/m³'},
+            {label:'SO₂',val:vals.so2,unit:'µg/m³'},
+            {label:'CO',val:vals.co,unit:'mg/m³'},
+            {label:'O₃',val:vals.o3,unit:'µg/m³'}
+        ];
+        keyPollutants.forEach(function(kp){
+            detailsHTML+='<div class="rd-item"><div class="rd-val">'+kp.val+'</div><div class="rd-lbl">'+kp.label+' ('+kp.unit+')</div></div>';
+        });
+        document.getElementById('resultDetails').innerHTML=detailsHTML;
+
+        document.getElementById('resultSection').classList.add('vis');
+        btn.classList.remove('loading');btn.disabled=false;
+
+        showAlert('success','AQI calculated successfully!');
+
+        setTimeout(function(){
+            document.getElementById('resultSection').scrollIntoView({behavior:'smooth',block:'start'});
+        },300);
+
+    },1800);
+});
+
+// RESET FORM
+function resetForm(){
+    document.getElementById('predictForm').reset();
+    document.getElementById('dateVal').value=new Date().toISOString().split('T')[0];
+    document.querySelectorAll('.form-group input').forEach(function(i){i.classList.remove('err','ok')});
+    document.querySelectorAll('.field-error').forEach(function(e){e.classList.remove('vis')});
+    document.getElementById('resultSection').classList.remove('vis');
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

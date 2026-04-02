@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Quality Prediction System</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0f;
+            color: #e0e0e0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* ===== ANIMATED BACKGROUND PARTICLES ===== */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bg-particles span {
+            position: absolute;
+            display: block;
+            width: 4px;
+            height: 4px;
+            background: rgba(100, 180, 255, 0.15);
+            border-radius: 50%;
+            animation: floatParticle linear infinite;
+        }
+
+        .bg-particles span:nth-child(1) { left: 10%; width: 3px; height: 3px; animation-duration: 18s; animation-delay: 0s; }
+        .bg-particles span:nth-child(2) { left: 25%; width: 5px; height: 5px; animation-duration: 22s; animation-delay: 2s; }
+        .bg-particles span:nth-child(3) { left: 40%; width: 2px; height: 2px; animation-duration: 15s; animation-delay: 4s; }
+        .bg-particles span:nth-child(4) { left: 55%; width: 6px; height: 6px; animation-duration: 25s; animation-delay: 1s; }
+        .bg-particles span:nth-child(5) { left: 70%; width: 3px; height: 3px; animation-duration: 20s; animation-delay: 3s; }
+        .bg-particles span:nth-child(6) { left: 85%; width: 4px; height: 4px; animation-duration: 17s; animation-delay: 5s; }
+        .bg-particles span:nth-child(7) { left: 15%; width: 5px; height: 5px; animation-duration: 23s; animation-delay: 6s; }
+        .bg-particles span:nth-child(8) { left: 50%; width: 3px; height: 3px; animation-duration: 19s; animation-delay: 7s; }
+        .bg-particles span:nth-child(9) { left: 65%; width: 4px; height: 4px; animation-duration: 21s; animation-delay: 2s; }
+        .bg-particles span:nth-child(10) { left: 90%; width: 2px; height: 2px; animation-duration: 16s; animation-delay: 4s; }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 0 40px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(100, 180, 255, 0.08);
+            transition: all 0.4s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(10, 10, 15, 0.95);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid rgba(100, 180, 255, 0.15);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-logo:hover {
+            transform: scale(1.02);
+        }
+
+        .nav-logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-logo-icon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.2) 50%, transparent 60%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .nav-logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-logo-text span {
+            color: #00b4d8;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links a {
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #a0a0b0;
+            transition: all 0.3s ease;
+            position: relative;
+            letter-spacing: 0.3px;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+            background: rgba(100, 180, 255, 0.08);
+        }
+
+        .nav-links a.active {
+            color: #ffffff;
+            background: rgba(0, 180, 216, 0.15);
+            border: 1px solid rgba(0, 180, 216, 0.25);
+        }
+
+        .nav-links a.nav-btn {
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.25);
+        }
+
+        .nav-links a.nav-btn:hover {
+            box-shadow: 0 6px 25px rgba(0, 180, 216, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Mobile Menu */
+        .nav-hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+            z-index: 1001;
+        }
+
+        .nav-hamburger span {
+            width: 26px;
+            height: 2.5px;
+            background: #ffffff;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-hamburger.open span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .nav-hamburger.open span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .nav-hamburger.open span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 20px 80px;
+            position: relative;
+            z-index: 1;
+            background: radial-gradient(ellipse at 50% 0%, rgba(0, 119, 182, 0.12) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 50%, rgba(0, 180, 216, 0.06) 0%, transparent 50%),
+                        radial-gradient(ellipse at 20% 80%, rgba(0, 119, 182, 0.06) 0%, transparent 50%);
+        }
+
+        .hero-content {
+            max-width: 850px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: rgba(0, 180, 216, 0.1);
+            border: 1px solid rgba(0, 180, 216, 0.2);
+            border-radius: 50px;
+            font-size: 13px;
+            color: #00b4d8;
+            margin-bottom: 30px;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .hero-badge .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #00b4d8;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.5); }
+        }
+
+        .hero h1 {
+            font-size: 58px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.15;
+            margin-bottom: 24px;
+            letter-spacing: -1px;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, #00b4d8, #48cae4, #90e0ef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 19px;
+            color: #8888a0;
+            max-width: 620px;
+            margin: 0 auto 45px;
+            line-height: 1.7;
+        }
+
+        .hero-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 38px;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 30px rgba(0, 180, 216, 0.3);
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 180, 216, 0.45);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 38px;
+            background: rgba(255, 255, 255, 0.04);
+            color: #c0c0d0;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.4s ease;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .hero-stats {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 70px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat .stat-number {
+            font-size: 32px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .hero-stat .stat-number span {
+            color: #00b4d8;
+        }
+
+        .hero-stat .stat-label {
+            font-size: 13px;
+            color: #6a6a80;
+            margin-top: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== SECTION COMMON ===== */
+        section {
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 30px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 65px;
+        }
+
+        .section-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #00b4d8;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .section-tag::before,
+        .section-tag::after {
+            content: '';
+            width: 20px;
+            height: 1px;
+            background: rgba(0, 180, 216, 0.4);
+        }
+
+        .section-header h2 {
+            font-size: 40px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-header p {
+            font-size: 17px;
+            color: #7a7a90;
+            max-width: 560px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* ===== HOW IT WORKS ===== */
+        .how-it-works {
+            background: linear-gradient(180deg, rgba(0,119,182,0.03) 0%, transparent 100%);
+        }
+
+        .steps-container {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 24px;
+            position: relative;
+        }
+
+        .step-card {
+            flex: 1;
+            max-width: 340px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            transition: all 0.4s ease;
+            overflow: hidden;
+        }
+
+        .step-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 180, 216, 0.05) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .step-card:hover {
+            border-color: rgba(0, 180, 216, 0.2);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .step-card:hover::before {
+            opacity: 1;
+        }
+
+        .step-number {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0 auto 24px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 8px 25px rgba(0, 180, 216, 0.25);
+        }
+
+        .step-icon {
+            font-size: 36px;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-card p {
+            font-size: 14.5px;
+            color: #7a7a90;
+            line-height: 1.7;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-connector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 65px;
+            color: rgba(0, 180, 216, 0.3);
+            font-size: 28px;
+            min-width: 40px;
+        }
+
+        .step-connector svg {
+            width: 40px;
+            height: 40px;
+            stroke: rgba(0, 180, 216, 0.3);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        /* ===== INFO / ABOUT SECTION ===== */
+        .info-section {
+            background: radial-gradient(ellipse at 30% 50%, rgba(0, 119, 182, 0.06) 0%, transparent 60%);
+        }
+
+        .info-grid-intro {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .info-text-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 35px;
+            transition: all 0.4s ease;
+        }
+
+        .info-text-card:hover {
+            border-color: rgba(0, 180, 216, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .info-text-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-text-card h3 .icon-circle {
+            width: 36px;
+            height: 36px;
+            background: rgba(0, 180, 216, 0.12);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .info-text-card p {
+            font-size: 15px;
+            color: #7a7a90;
+            line-height: 1.75;
+        }
+
+        .pollutant-grid-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .pollutant-grid-title h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .pollutant-grid-title p {
+            color: #6a6a80;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .pollutant-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px;
+        }
+
+        .pollutant-card {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 24px 16px;
+            text-align: center;
+            transition: all 0.4s ease;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pollutant-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #00b4d8, #0077b6);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .pollutant-card:hover {
+            border-color: rgba(0, 180, 216, 0.2);
+            transform: translateY(-6px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            background: rgba(0, 180, 216, 0.04);
+        }
+
+        .pollutant-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .pollutant-card .p-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .pollutant-card .p-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .pollutant-card .p-formula {
+            font-size: 11px;
+            color: #00b4d8;
+            margin-top: 4px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== FEATURES SECTION ===== */
+        .features-section {
+            background: linear-gradient(180deg, transparent 0%, rgba(0,119,182,0.04) 100%);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 36px;
+            transition: all 0.4s ease;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .feature-card:hover {
+            border-color: rgba(0, 180, 216, 0.2);
+            transform: translateY(-6px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            width: 54px;
+            height: 54px;
+            min-width: 54px;
+            background: rgba(0, 180, 216, 0.1);
+            border: 1px solid rgba(0, 180, 216, 0.15);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.4s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            box-shadow: 0 8px 25px rgba(0, 180, 216, 0.3);
+        }
+
+        .feature-info h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .feature-info p {
+            font-size: 14.5px;
+            color: #7a7a90;
+            line-height: 1.7;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 35px 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 18px;
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-logo-mini {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .footer-text {
+            font-size: 13.5px;
+            color: #5a5a70;
+        }
+
+        .footer-text strong {
+            color: #8a8aa0;
+            font-weight: 600;
+        }
+
+        .footer-admin-row {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding-bottom: 8px;
+        }
+
+        .admin-link {
+            font-size: 11.5px;
+            color: rgba(255, 255, 255, 0.12);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            padding: 6px 14px;
+            border-radius: 8px;
+        }
+
+        .admin-link:hover {
+            color: rgba(0, 180, 216, 0.8);
+            background: rgba(0, 180, 216, 0.05);
+        }
+
+        /* ===== GO TO TOP BUTTON ===== */
+        .go-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            border: none;
+            border-radius: 14px;
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 25px rgba(0, 180, 216, 0.3);
+        }
+
+        .go-top.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .go-top:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(0, 180, 216, 0.45);
+        }
+
+        /* ===== SCROLL REVEAL ANIMATION ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .hero h1 {
+                font-size: 44px;
+            }
+
+            .pollutant-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid-intro {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .nav-hamburger {
+                display: flex;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                background: rgba(12, 12, 20, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                justify-content: center;
+                gap: 12px;
+                padding: 30px;
+                transition: right 0.4s ease;
+                border-left: 1px solid rgba(255, 255, 255, 0.06);
+            }
+
+            .nav-links.open {
+                right: 0;
+            }
+
+            .nav-links a {
+                width: 100%;
+                text-align: center;
+                padding: 14px 20px;
+            }
+
+            .hero h1 {
+                font-size: 34px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 25px;
+            }
+
+            .steps-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .step-connector {
+                padding-top: 0;
+                transform: rotate(90deg);
+                margin: -10px 0;
+            }
+
+            .step-card {
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .pollutant-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .section-header h2 {
+                font-size: 30px;
+            }
+
+            .footer {
+                padding: 30px 20px 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .pollutant-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .nav-logo-text {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Particles -->
+    <div class="bg-particles">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar" id="navbar">
+        <a href="index.html" class="nav-logo" id="navLogo">
+            <div class="nav-logo-icon">🌬️</div>
+            <div class="nav-logo-text">Air Quality <span>Prediction</span></div>
+        </a>
+        <div class="nav-hamburger" id="hamburger" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="nav-links" id="navLinks">
+            <a href="#" class="active" onclick="scrollToTop(event)">Home</a>
+            <a href="register.html">Register</a>
+            <a href="login.html" class="nav-btn">Login</a>
+        </div>
+    </nav>
+
+    <!-- ===== HERO SECTION ===== -->
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="pulse-dot"></span>
+                Environmental Intelligence Platform
+            </div>
+            <h1>Predict Air Quality<br><span class="gradient-text">Instantly & Accurately</span></h1>
+            <p>Analyze pollution levels and understand environmental conditions using smart prediction logic powered by real-time pollutant data analysis.</p>
+            <div class="hero-buttons">
+                <button class="btn-primary" onclick="window.location.href='register.html'">
+                    Get Started
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+                <button class="btn-secondary" onclick="document.getElementById('howItWorks').scrollIntoView({behavior:'smooth'})">
+                    Learn More
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                </button>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="stat-number">12<span>+</span></div>
+                    <div class="stat-label">POLLUTANTS TRACKED</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="stat-number">4<span>x</span></div>
+                    <div class="stat-label">AQI CATEGORIES</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="stat-number">100<span>%</span></div>
+                    <div class="stat-label">INPUT VALIDATED</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== HOW IT WORKS ===== -->
+    <section class="how-it-works" id="howItWorks">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <div class="section-tag">Process</div>
+                <h2>How It Works</h2>
+                <p>Three simple steps to predict air quality in your area using our intelligent system.</p>
+            </div>
+            <div class="steps-container reveal">
+                <!-- Step 1 -->
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <div class="step-icon">🔐</div>
+                    <h3>Login</h3>
+                    <p>Users securely log in using their registered email and password to access the prediction dashboard.</p>
+                </div>
+
+                <!-- Connector -->
+                <div class="step-connector">
+                    <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <div class="step-icon">📊</div>
+                    <h3>Enter Pollution Values</h3>
+                    <p>Users input pollutant values such as PM2.5, CO, NO₂, and others within valid defined ranges.</p>
+                </div>
+
+                <!-- Connector -->
+                <div class="step-connector">
+                    <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <div class="step-icon">✅</div>
+                    <h3>Check Air Quality</h3>
+                    <p>The system processes the inputs using AQI logic and displays the result — Good, Moderate, Poor, or Very Poor.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== INFO / ABOUT SECTION ===== -->
+    <section class="info-section" id="infoSection">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <div class="section-tag">About</div>
+                <h2>Understanding Air Quality</h2>
+                <p>Air pollution is a critical global concern. Our system helps users understand and monitor environmental health.</p>
+            </div>
+
+            <div class="info-grid-intro reveal">
+                <div class="info-text-card">
+                    <h3><span class="icon-circle">🌍</span> The Air Pollution Crisis</h3>
+                    <p>Air pollution is one of the largest environmental health risks globally, causing millions of premature deaths each year. Pollutants like PM2.5, NO₂, and CO are released from vehicles, industries, and power plants, degrading air quality and impacting respiratory and cardiovascular health significantly.</p>
+                </div>
+                <div class="info-text-card">
+                    <h3><span class="icon-circle">📈</span> Why AQI Prediction Matters</h3>
+                    <p>The Air Quality Index (AQI) simplifies complex pollutant data into an easy-to-understand scale. By predicting AQI from real-time pollutant inputs, individuals and authorities can take informed actions — from wearing masks to issuing public health advisories — to protect communities effectively.</p>
+                </div>
+            </div>
+
+            <div class="pollutant-grid-title reveal">
+                <h3>Key Pollutants We Monitor</h3>
+                <p>12 critical air quality parameters analyzed for comprehensive prediction</p>
+            </div>
+
+            <div class="pollutant-grid reveal">
+                <div class="pollutant-card">
+                    <div class="p-icon">🔴</div>
+                    <div class="p-name">PM2.5</div>
+                    <div class="p-formula">Fine Particles</div>
+                </div>
+                <div class="pollutant-card">
+                    <div class="p-icon">🟠</div>
+                    <div class="p-name">PM10</div>
+                    <div class="p-formula">Coarse Particles</div>
+                </div>
+                <div class="pollutant-card">
+                    <div class="p-icon">🟡</div>
+                    <div class="p-name">NO</div>
+                    <div class="p-formula">Nitric Oxide</div>
+                </div>
+                <div class="pollutant-card">
+                    <div class="p-icon">🟤</div>
+                    <div class="p-name">NO₂</div>
+                    <div class="p-formula">Nitrogen Dioxide</div>
+                </div>
+                <div class="pollutant-card">
+                    <div class="p-icon">🟣</div>
+                    <div class="p-name">NOx</div>
+                    <div class="p-formula">Nitrogen Oxides</div>
+                </div>
+                <div class="pollutant-card">
+                    <div class="p-icon">🔵</div>
+                    <div class="p-name">NH₃</div>
+                    <div class="p-formula">Ammonia</div>
+                </div>
+                <div class="pollutant-card">
+                    <div class="p-icon">⚫</div>
+                    <div class="p-name">CO</div>
+                    <div class="p-formula">Carbon Monoxide</div>
+                </div>
+                <div class="pollutant-card">
+                    <div class="p-icon">🟢</div>
+                    <div class="p-name">SO₂</div>
+                    <div class="p-formula">Sulfur Dioxide</div>
+                </div>
+                <div class="pollutant-card">
+                    <div class="p-icon">🔶</div>
+                    <div class="p-name">O₃</div>
+                    <div class="p-formula">Ozone</div>
+                </div>
+                <div class="pollutant-card">
+                    <div class="p-icon">💎</div>
+                    <div class="p-name">Benzene</div>
+                    <div class="p-formula">C₆H₆</div>
+                </div>
+                <div class="pollutant-card">
+                    <div class="p-icon">🧪</div>
+                    <div class="p-name">Toluene</div>
+                    <div class="p-formula">C₇H₈</div>
+                </div>
+                <div class="pollutant-card">
+                    <div class="p-icon">⚗️</div>
+                    <div class="p-name">Xylene</div>
+                    <div class="p-formula">C₈H₁₀</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FEATURES SECTION ===== -->
+    <section class="features-section" id="featuresSection">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <div class="section-tag">Features</div>
+                <h2>Why Choose Our System</h2>
+                <p>Built with precision and security to deliver reliable air quality predictions every time.</p>
+            </div>
+            <div class="features-grid reveal">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-info">
+                        <h3>Real-time Prediction</h3>
+                        <p>Get instant air quality results based on your pollutant input values. The system processes data in real-time using advanced AQI calculation logic to determine air quality categories accurately.</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <div class="feature-info">
+                        <h3>Range Validation</h3>
+                        <p>Every pollutant input is validated against scientifically defined ranges. No empty, negative, or out-of-range values are accepted, ensuring data integrity and reliable prediction outcomes.</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <div class="feature-info">
+                        <h3>Secure Login System</h3>
+                        <p>Only registered users can access the prediction dashboard. Email and password must match stored credentials, providing a secure authentication layer for all user interactions.</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👁️</div>
+                    <div class="feature-info">
+                        <h3>Admin Monitoring System</h3>
+                        <p>Administrators can view all registered users through a dedicated admin panel. User data is securely stored and retrieved using localStorage for efficient management and oversight.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="footer-main">
+            <div class="footer-left">
+                <div class="footer-logo-mini">🌬️</div>
+                <div class="footer-text">
+                    <strong>Air Quality Prediction System</strong> &nbsp;•&nbsp; © 2026 All Rights Reserved
+                </div>
+            </div>
+        </div>
+        <div class="footer-admin-row">
+            <a href="admin-login.html" class="admin-link">Admin Access</a>
+        </div>
+    </footer>
+
+    <!-- ===== GO TO TOP BUTTON ===== -->
+    <button class="go-top" id="goTopBtn" onclick="scrollToTopSmooth()" title="Go to top">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5"/>
+            <polyline points="5 12 12 5 19 12"/>
+        </svg>
+    </button>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // ===== NAVBAR SCROLL EFFECT =====
+        const navbar = document.getElementById('navbar');
+        const goTopBtn = document.getElementById('goTopBtn');
+
+        window.addEventListener('scroll', function () {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            if (window.scrollY > 400) {
+                goTopBtn.classList.add('visible');
+            } else {
+                goTopBtn.classList.remove('visible');
+            }
+
+            revealElements();
+        });
+
+        // ===== SMOOTH SCROLL TO TOP =====
+        function scrollToTopSmooth() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ===== LOGO CLICK HANDLER =====
+        document.getElementById('navLogo').addEventListener('click', function (e) {
+            if (window.location.pathname.endsWith('index.html') ||
+                window.location.pathname === '/' ||
+                window.location.pathname.endsWith('/')) {
+                e.preventDefault();
+                scrollToTopSmooth();
+            }
+        });
+
+        // ===== HOME LINK SCROLL TO TOP =====
+        function scrollToTop(e) {
+            e.preventDefault();
+            scrollToTopSmooth();
+        }
+
+        // ===== MOBILE MENU TOGGLE =====
+        function toggleMenu() {
+            const navLinks = document.getElementById('navLinks');
+            const hamburger = document.getElementById('hamburger');
+            navLinks.classList.toggle('open');
+            hamburger.classList.toggle('open');
+        }
+
+        document.querySelectorAll('.nav-links a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                document.getElementById('navLinks').classList.remove('open');
+                document.getElementById('hamburger').classList.remove('open');
+            });
+        });
+
+        // ===== SCROLL REVEAL =====
+        function revealElements() {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(function (el) {
+                const windowHeight = window.innerHeight;
+                const elementTop = el.getBoundingClientRect().top;
+                const revealPoint = 120;
+
+                if (elementTop < windowHeight - revealPoint) {
+                    el.classList.add('visible');
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', revealElements);
+    </script>
+</body>
+</html>

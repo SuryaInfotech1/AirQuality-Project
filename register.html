@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Air Quality Prediction System</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0f;
+            color: #e0e0e0;
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ===== ANIMATED BACKGROUND ===== */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bg-particles span {
+            position: absolute;
+            display: block;
+            background: rgba(100, 180, 255, 0.12);
+            border-radius: 50%;
+            animation: floatParticle linear infinite;
+        }
+
+        .bg-particles span:nth-child(1) { left: 8%; width: 3px; height: 3px; animation-duration: 18s; animation-delay: 0s; }
+        .bg-particles span:nth-child(2) { left: 22%; width: 5px; height: 5px; animation-duration: 22s; animation-delay: 2s; }
+        .bg-particles span:nth-child(3) { left: 38%; width: 2px; height: 2px; animation-duration: 15s; animation-delay: 4s; }
+        .bg-particles span:nth-child(4) { left: 52%; width: 6px; height: 6px; animation-duration: 25s; animation-delay: 1s; }
+        .bg-particles span:nth-child(5) { left: 68%; width: 3px; height: 3px; animation-duration: 20s; animation-delay: 3s; }
+        .bg-particles span:nth-child(6) { left: 82%; width: 4px; height: 4px; animation-duration: 17s; animation-delay: 5s; }
+        .bg-particles span:nth-child(7) { left: 12%; width: 5px; height: 5px; animation-duration: 23s; animation-delay: 6s; }
+        .bg-particles span:nth-child(8) { left: 48%; width: 3px; height: 3px; animation-duration: 19s; animation-delay: 7s; }
+        .bg-particles span:nth-child(9) { left: 72%; width: 4px; height: 4px; animation-duration: 21s; animation-delay: 2s; }
+        .bg-particles span:nth-child(10) { left: 92%; width: 2px; height: 2px; animation-duration: 16s; animation-delay: 4s; }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 0 40px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(100, 180, 255, 0.08);
+            transition: all 0.4s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(10, 10, 15, 0.95);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid rgba(100, 180, 255, 0.15);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-logo:hover {
+            transform: scale(1.02);
+        }
+
+        .nav-logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-logo-icon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.2) 50%, transparent 60%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .nav-logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-logo-text span {
+            color: #00b4d8;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links a {
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #a0a0b0;
+            transition: all 0.3s ease;
+            letter-spacing: 0.3px;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+            background: rgba(100, 180, 255, 0.08);
+        }
+
+        .nav-links a.active {
+            color: #ffffff;
+            background: rgba(0, 180, 216, 0.15);
+            border: 1px solid rgba(0, 180, 216, 0.25);
+        }
+
+        .nav-links a.nav-btn {
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.25);
+        }
+
+        .nav-links a.nav-btn:hover {
+            box-shadow: 0 6px 25px rgba(0, 180, 216, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .nav-hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+            z-index: 1001;
+        }
+
+        .nav-hamburger span {
+            width: 26px;
+            height: 2.5px;
+            background: #ffffff;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+        .nav-hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        /* ===== PAGE WRAPPER ===== */
+        .page-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 110px 20px 60px;
+            position: relative;
+            z-index: 1;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(0, 119, 182, 0.1) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 80%, rgba(0, 180, 216, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 10% 60%, rgba(0, 119, 182, 0.05) 0%, transparent 50%);
+        }
+
+        /* ===== FORM CARD ===== */
+        .form-card {
+            width: 100%;
+            max-width: 520px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 48px 42px;
+            position: relative;
+            overflow: hidden;
+            animation: cardFadeIn 0.8s ease-out;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00b4d8, #0077b6, #00b4d8);
+            background-size: 200% 100%;
+            animation: gradientSlide 3s ease infinite;
+        }
+
+        @keyframes gradientSlide {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes cardFadeIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .form-card-glow {
+            position: absolute;
+            top: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(0, 180, 216, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* ===== FORM HEADER ===== */
+        .form-header {
+            text-align: center;
+            margin-bottom: 36px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-header-icon {
+            width: 62px;
+            height: 62px;
+            background: linear-gradient(135deg, rgba(0, 180, 216, 0.15), rgba(0, 119, 182, 0.1));
+            border: 1px solid rgba(0, 180, 216, 0.2);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 18px;
+        }
+
+        .form-header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+
+        .form-header p {
+            font-size: 14.5px;
+            color: #6a6a80;
+            line-height: 1.5;
+        }
+
+        /* ===== FORM STYLES ===== */
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #a0a0b0;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group label .required {
+            color: #ff6b6b;
+            margin-left: 2px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: #4a4a60;
+            transition: color 0.3s ease;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px 14px 46px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 14.5px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input::placeholder {
+            color: #3a3a50;
+            font-size: 13.5px;
+        }
+
+        .form-group input:focus {
+            border-color: rgba(0, 180, 216, 0.5);
+            background: rgba(0, 180, 216, 0.03);
+            box-shadow: 0 0 0 4px rgba(0, 180, 216, 0.08), 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group input:focus + .input-icon,
+        .form-group input:focus ~ .input-icon {
+            color: #00b4d8;
+        }
+
+        .input-wrapper:focus-within .input-icon {
+            color: #00b4d8;
+        }
+
+        .form-group input.error {
+            border-color: rgba(255, 107, 107, 0.5);
+            background: rgba(255, 107, 107, 0.03);
+            box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.06);
+        }
+
+        .form-group input.success {
+            border-color: rgba(81, 207, 102, 0.4);
+            background: rgba(81, 207, 102, 0.03);
+        }
+
+        .error-message {
+            display: none;
+            font-size: 12px;
+            color: #ff6b6b;
+            margin-top: 6px;
+            padding-left: 4px;
+            align-items: center;
+            gap: 5px;
+            animation: errorShake 0.4s ease;
+        }
+
+        .error-message.visible {
+            display: flex;
+        }
+
+        @keyframes errorShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        /* ===== PASSWORD TOGGLE ===== */
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #4a4a60;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+            transition: color 0.3s ease;
+            z-index: 2;
+        }
+
+        .password-toggle:hover {
+            color: #00b4d8;
+        }
+
+        /* ===== PASSWORD STRENGTH ===== */
+        .password-strength {
+            display: none;
+            margin-top: 8px;
+            gap: 4px;
+        }
+
+        .password-strength.visible {
+            display: flex;
+        }
+
+        .strength-bar {
+            height: 3px;
+            flex: 1;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.06);
+            transition: background 0.3s ease;
+        }
+
+        .strength-bar.weak { background: #ff6b6b; }
+        .strength-bar.medium { background: #feca57; }
+        .strength-bar.strong { background: #51cf66; }
+
+        .strength-text {
+            font-size: 11px;
+            margin-top: 4px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .strength-text.weak { color: #ff6b6b; }
+        .strength-text.medium { color: #feca57; }
+        .strength-text.strong { color: #51cf66; }
+
+        /* ===== SUBMIT BUTTON ===== */
+        .btn-register {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 30px rgba(0, 180, 216, 0.25);
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-register::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-register:hover::before {
+            left: 100%;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px rgba(0, 180, 216, 0.4);
+        }
+
+        .btn-register:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-register:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-register .btn-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .btn-register.loading .btn-spinner {
+            display: block;
+        }
+
+        .btn-register.loading .btn-text {
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== FORM FOOTER ===== */
+        .form-footer {
+            text-align: center;
+            margin-top: 26px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-footer p {
+            font-size: 14px;
+            color: #6a6a80;
+        }
+
+        .form-footer a {
+            color: #00b4d8;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .form-footer a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1.5px;
+            background: #00b4d8;
+            transition: width 0.3s ease;
+        }
+
+        .form-footer a:hover::after {
+            width: 100%;
+        }
+
+        .form-footer a:hover {
+            color: #48cae4;
+        }
+
+        /* ===== GLOBAL ALERT ===== */
+        .global-alert {
+            position: fixed;
+            top: 85px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            padding: 14px 28px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 450px;
+            text-align: center;
+            backdrop-filter: blur(15px);
+        }
+
+        .global-alert.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .global-alert.success {
+            background: rgba(81, 207, 102, 0.12);
+            border: 1px solid rgba(81, 207, 102, 0.25);
+            color: #51cf66;
+        }
+
+        .global-alert.error {
+            background: rgba(255, 107, 107, 0.12);
+            border: 1px solid rgba(255, 107, 107, 0.25);
+            color: #ff6b6b;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 28px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-text {
+            font-size: 13px;
+            color: #3a3a50;
+        }
+
+        .footer-text strong {
+            color: #5a5a70;
+            font-weight: 600;
+        }
+
+        /* ===== GO TO TOP ===== */
+        .go-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            border: none;
+            border-radius: 14px;
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 25px rgba(0, 180, 216, 0.3);
+        }
+
+        .go-top.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .go-top:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(0, 180, 216, 0.45);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .nav-hamburger {
+                display: flex;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                background: rgba(12, 12, 20, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                justify-content: center;
+                gap: 12px;
+                padding: 30px;
+                transition: right 0.4s ease;
+                border-left: 1px solid rgba(255, 255, 255, 0.06);
+            }
+
+            .nav-links.open {
+                right: 0;
+            }
+
+            .nav-links a {
+                width: 100%;
+                text-align: center;
+                padding: 14px 20px;
+            }
+
+            .form-card {
+                padding: 36px 24px;
+                border-radius: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .form-header h1 {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-logo-text {
+                font-size: 15px;
+            }
+
+            .page-wrapper {
+                padding: 90px 14px 40px;
+            }
+
+            .form-card {
+                padding: 30px 18px;
+            }
+
+            .form-header h1 {
+                font-size: 22px;
+            }
+
+            .global-alert {
+                max-width: 92%;
+                font-size: 13px;
+                padding: 12px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Particles -->
+    <div class="bg-particles">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- Global Alert -->
+    <div class="global-alert" id="globalAlert">
+        <span id="alertIcon"></span>
+        <span id="alertMessage"></span>
+    </div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar" id="navbar">
+        <a href="index.html" class="nav-logo">
+            <div class="nav-logo-icon">🌬️</div>
+            <div class="nav-logo-text">Air Quality <span>Prediction</span></div>
+        </a>
+        <div class="nav-hamburger" id="hamburger" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="nav-links" id="navLinks">
+            <a href="index.html">Home</a>
+            <a href="register.html" class="active">Register</a>
+            <a href="login.html" class="nav-btn">Login</a>
+        </div>
+    </nav>
+
+    <!-- ===== REGISTRATION FORM ===== -->
+    <div class="page-wrapper">
+        <div class="form-card">
+            <div class="form-card-glow"></div>
+
+            <div class="form-header">
+                <div class="form-header-icon">📝</div>
+                <h1>Create Account</h1>
+                <p>Join us to start predicting air quality instantly</p>
+            </div>
+
+            <form id="registerForm" novalidate>
+                <!-- Full Name -->
+                <div class="form-group">
+                    <label>Full Name <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name">
+                        <span class="input-icon">👤</span>
+                    </div>
+                    <div class="error-message" id="nameError">
+                        <span>⚠</span> <span id="nameErrorText">Full name is required</span>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label>Email Address <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <input type="email" id="email" placeholder="Enter your email address" autocomplete="email">
+                        <span class="input-icon">✉️</span>
+                    </div>
+                    <div class="error-message" id="emailError">
+                        <span>⚠</span> <span id="emailErrorText">Valid email is required</span>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label>Password <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" placeholder="Create a strong password" autocomplete="new-password">
+                        <span class="input-icon">🔒</span>
+                        <button type="button" class="password-toggle" onclick="togglePassword('password', this)">👁️</button>
+                    </div>
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="strength-bar" id="str1"></div>
+                        <div class="strength-bar" id="str2"></div>
+                        <div class="strength-bar" id="str3"></div>
+                        <div class="strength-bar" id="str4"></div>
+                    </div>
+                    <div class="strength-text" id="strengthText"></div>
+                    <div class="error-message" id="passwordError">
+                        <span>⚠</span> <span id="passwordErrorText">Password must be at least 6 characters</span>
+                    </div>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                    <label>Confirm Password <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <input type="password" id="confirmPassword" placeholder="Confirm your password" autocomplete="new-password">
+                        <span class="input-icon">🔐</span>
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword', this)">👁️</button>
+                    </div>
+                    <div class="error-message" id="confirmError">
+                        <span>⚠</span> <span id="confirmErrorText">Passwords do not match</span>
+                    </div>
+                </div>
+
+                <!-- Mobile & City Row -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Mobile Number <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <input type="tel" id="mobile" placeholder="10-digit number" maxlength="10" autocomplete="tel">
+                            <span class="input-icon">📱</span>
+                        </div>
+                        <div class="error-message" id="mobileError">
+                            <span>⚠</span> <span id="mobileErrorText">Valid 10-digit number required</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>City <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <input type="text" id="city" placeholder="Your city" autocomplete="address-level2">
+                            <span class="input-icon">🏙️</span>
+                        </div>
+                        <div class="error-message" id="cityError">
+                            <span>⚠</span> <span id="cityErrorText">City is required</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- State -->
+                <div class="form-group">
+                    <label>State <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <input type="text" id="state" placeholder="Enter your state" autocomplete="address-level1">
+                        <span class="input-icon">📍</span>
+                    </div>
+                    <div class="error-message" id="stateError">
+                        <span>⚠</span> <span id="stateErrorText">State is required</span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-register" id="registerBtn">
+                    <span class="btn-text">Create Account</span>
+                    <span class="btn-spinner"></span>
+                    <svg class="btn-text" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+            </form>
+
+            <div class="form-footer">
+                <p>Already have an account? <a href="login.html">Login here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="footer-text">
+            <strong>Air Quality Prediction System</strong> &nbsp;•&nbsp; © 2026 All Rights Reserved
+        </div>
+    </footer>
+
+    <!-- ===== GO TO TOP ===== -->
+    <button class="go-top" id="goTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Go to top">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5"/>
+            <polyline points="5 12 12 5 19 12"/>
+        </svg>
+    </button>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // ===== NAVBAR SCROLL =====
+        window.addEventListener('scroll', function () {
+            const navbar = document.getElementById('navbar');
+            const goTopBtn = document.getElementById('goTopBtn');
+
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            if (window.scrollY > 300) {
+                goTopBtn.classList.add('visible');
+            } else {
+                goTopBtn.classList.remove('visible');
+            }
+        });
+
+        // ===== MOBILE MENU =====
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('open');
+            document.getElementById('hamburger').classList.toggle('open');
+        }
+
+        document.querySelectorAll('.nav-links a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                document.getElementById('navLinks').classList.remove('open');
+                document.getElementById('hamburger').classList.remove('open');
+            });
+        });
+
+        // ===== PASSWORD TOGGLE =====
+        function togglePassword(fieldId, btn) {
+            const field = document.getElementById(fieldId);
+            if (field.type === 'password') {
+                field.type = 'text';
+                btn.textContent = '🙈';
+            } else {
+                field.type = 'password';
+                btn.textContent = '👁️';
+            }
+        }
+
+        // ===== PASSWORD STRENGTH CHECKER =====
+        document.getElementById('password').addEventListener('input', function () {
+            const val = this.value;
+            const strengthDiv = document.getElementById('passwordStrength');
+            const strengthText = document.getElementById('strengthText');
+            const bars = [
+                document.getElementById('str1'),
+                document.getElementById('str2'),
+                document.getElementById('str3'),
+                document.getElementById('str4')
+            ];
+
+            // Reset
+            bars.forEach(function(b) { b.className = 'strength-bar'; });
+            strengthText.className = 'strength-text';
+            strengthText.textContent = '';
+
+            if (val.length === 0) {
+                strengthDiv.classList.remove('visible');
+                return;
+            }
+
+            strengthDiv.classList.add('visible');
+
+            let score = 0;
+            if (val.length >= 6) score++;
+            if (val.length >= 8) score++;
+            if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+
+            if (score <= 1) {
+                bars[0].className = 'strength-bar weak';
+                strengthText.textContent = 'Weak password';
+                strengthText.className = 'strength-text weak';
+            } else if (score <= 2) {
+                bars[0].className = 'strength-bar medium';
+                bars[1].className = 'strength-bar medium';
+                strengthText.textContent = 'Fair password';
+                strengthText.className = 'strength-text medium';
+            } else if (score <= 3) {
+                bars[0].className = 'strength-bar strong';
+                bars[1].className = 'strength-bar strong';
+                bars[2].className = 'strength-bar strong';
+                strengthText.textContent = 'Good password';
+                strengthText.className = 'strength-text strong';
+            } else {
+                bars.forEach(function(b) { b.className = 'strength-bar strong'; });
+                strengthText.textContent = 'Strong password';
+                strengthText.className = 'strength-text strong';
+            }
+        });
+
+        // ===== MOBILE NUMBER - DIGITS ONLY =====
+        document.getElementById('mobile').addEventListener('input', function () {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // ===== REAL-TIME FIELD VALIDATION ON BLUR =====
+        document.getElementById('fullName').addEventListener('blur', function () {
+            validateField('fullName', 'nameError', function (val) {
+                if (!val.trim()) return 'Full name is required';
+                if (val.trim().length < 2) return 'Name must be at least 2 characters';
+                return '';
+            });
+        });
+
+        document.getElementById('email').addEventListener('blur', function () {
+            validateField('email', 'emailError', function (val) {
+                if (!val.trim()) return 'Email address is required';
+                var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(val.trim())) return 'Please enter a valid email address';
+                return '';
+            });
+        });
+
+        document.getElementById('password').addEventListener('blur', function () {
+            validateField('password', 'passwordError', function (val) {
+                if (!val) return 'Password is required';
+                if (val.length < 6) return 'Password must be at least 6 characters';
+                return '';
+            });
+        });
+
+        document.getElementById('confirmPassword').addEventListener('blur', function () {
+            validateField('confirmPassword', 'confirmError', function (val) {
+                if (!val) return 'Please confirm your password';
+                if (val !== document.getElementById('password').value) return 'Passwords do not match';
+                return '';
+            });
+        });
+
+        document.getElementById('mobile').addEventListener('blur', function () {
+            validateField('mobile', 'mobileError', function (val) {
+                if (!val.trim()) return 'Mobile number is required';
+                if (!/^\d{10}$/.test(val.trim())) return 'Enter a valid 10-digit mobile number';
+                return '';
+            });
+        });
+
+        document.getElementById('city').addEventListener('blur', function () {
+            validateField('city', 'cityError', function (val) {
+                if (!val.trim()) return 'City is required';
+                return '';
+            });
+        });
+
+        document.getElementById('state').addEventListener('blur', function () {
+            validateField('state', 'stateError', function (val) {
+                if (!val.trim()) return 'State is required';
+                return '';
+            });
+        });
+
+        // Clear error on focus
+        var allInputs = document.querySelectorAll('.form-group input');
+        allInputs.forEach(function (input) {
+            input.addEventListener('focus', function () {
+                this.classList.remove('error', 'success');
+                var group = this.closest('.form-group');
+                var errMsg = group.querySelector('.error-message');
+                if (errMsg) errMsg.classList.remove('visible');
+            });
+        });
+
+        function validateField(fieldId, errorId, validatorFn) {
+            var input = document.getElementById(fieldId);
+            var errorDiv = document.getElementById(errorId);
+            var errorTextSpan = errorDiv.querySelector('span:last-child');
+            var val = input.value;
+            var errorMsg = validatorFn(val);
+
+            if (errorMsg) {
+                input.classList.add('error');
+                input.classList.remove('success');
+                errorTextSpan.textContent = errorMsg;
+                errorDiv.classList.add('visible');
+                return false;
+            } else {
+                input.classList.remove('error');
+                input.classList.add('success');
+                errorDiv.classList.remove('visible');
+                return true;
+            }
+        }
+
+        // ===== GLOBAL ALERT =====
+        function showAlert(type, message) {
+            var alert = document.getElementById('globalAlert');
+            var icon = document.getElementById('alertIcon');
+            var msg = document.getElementById('alertMessage');
+
+            alert.className = 'global-alert ' + type;
+            icon.textContent = type === 'success' ? '✅' : '❌';
+            msg.textContent = message;
+
+            setTimeout(function () {
+                alert.classList.add('visible');
+            }, 50);
+
+            setTimeout(function () {
+                alert.classList.remove('visible');
+            }, 4000);
+        }
+
+        // ===== FORM SUBMISSION =====
+        document.getElementById('registerForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // Validate all fields
+            var isValid = true;
+
+            var v1 = validateField('fullName', 'nameError', function (val) {
+                if (!val.trim()) return 'Full name is required';
+                if (val.trim().length < 2) return 'Name must be at least 2 characters';
+                return '';
+            });
+
+            var v2 = validateField('email', 'emailError', function (val) {
+                if (!val.trim()) return 'Email address is required';
+                var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(val.trim())) return 'Please enter a valid email address';
+                return '';
+            });
+
+            var v3 = validateField('password', 'passwordError', function (val) {
+                if (!val) return 'Password is required';
+                if (val.length < 6) return 'Password must be at least 6 characters';
+                return '';
+            });
+
+            var v4 = validateField('confirmPassword', 'confirmError', function (val) {
+                if (!val) return 'Please confirm your password';
+                if (val !== document.getElementById('password').value) return 'Passwords do not match';
+                return '';
+            });
+
+            var v5 = validateField('mobile', 'mobileError', function (val) {
+                if (!val.trim()) return 'Mobile number is required';
+                if (!/^\d{10}$/.test(val.trim())) return 'Enter a valid 10-digit mobile number';
+                return '';
+            });
+
+            var v6 = validateField('city', 'cityError', function (val) {
+                if (!val.trim()) return 'City is required';
+                return '';
+            });
+
+            var v7 = validateField('state', 'stateError', function (val) {
+                if (!val.trim()) return 'State is required';
+                return '';
+            });
+
+            isValid = v1 && v2 && v3 && v4 && v5 && v6 && v7;
+
+            if (!isValid) {
+                showAlert('error', 'Please fix all errors before submitting');
+                return;
+            }
+
+            // Get values
+            var name = document.getElementById('fullName').value.trim();
+            var email = document.getElementById('email').value.trim().toLowerCase();
+            var password = document.getElementById('password').value;
+            var mobile = document.getElementById('mobile').value.trim();
+            var city = document.getElementById('city').value.trim();
+            var state = document.getElementById('state').value.trim();
+
+            // Check duplicate email
+            var users = JSON.parse(localStorage.getItem('users')) || [];
+            var duplicate = users.some(function (user) {
+                return user.email === email;
+            });
+
+            if (duplicate) {
+                var emailInput = document.getElementById('email');
+                var emailError = document.getElementById('emailError');
+                var emailErrorText = document.getElementById('emailErrorText');
+                emailInput.classList.add('error');
+                emailInput.classList.remove('success');
+                emailErrorText.textContent = 'User already registered with this email';
+                emailError.classList.add('visible');
+                showAlert('error', 'User already registered with this email');
+                return;
+            }
+
+            // Show loading state
+            var btn = document.getElementById('registerBtn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            // Simulate processing delay
+            setTimeout(function () {
+                // Create user object
+                var newUser = {
+                    name: name,
+                    email: email,
+                    password: password,
+                    mobile: mobile,
+                    city: city,
+                    state: state
+                };
+
+                // Store in localStorage
+                users.push(newUser);
+                localStorage.setItem('users', JSON.stringify(users));
+
+                // Show success
+                showAlert('success', 'Registration successful! Redirecting to login...');
+
+                // Reset form
+                document.getElementById('registerForm').reset();
+                allInputs.forEach(function (input) {
+                    input.classList.remove('success', 'error');
+                });
+                document.getElementById('passwordStrength').classList.remove('visible');
+                document.getElementById('strengthText').textContent = '';
+
+                btn.classList.remove('loading');
+                btn.disabled = false;
+
+                // Redirect to login
+                setTimeout(function () {
+                    window.location.href = 'login.html';
+                }, 2000);
+
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
